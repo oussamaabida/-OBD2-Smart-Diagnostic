@@ -1,11 +1,14 @@
+
 """
 OBD2 Smart Diagnostic
 Main Application
-Version: 0.1.0
+Version: 0.2.0
 """
 
 from dtc_database import DTC_DATABASE, get_fault
 from simulator import simulate_live_data, simulate_fault_codes
+from obd_scanner import OBD2Scanner
+from live_data import display_live_data
 
 
 def show_menu():
@@ -15,7 +18,11 @@ def show_menu():
     print("1. Simulate live vehicle data")
     print("2. Simulate diagnostic trouble codes")
     print("3. Browse DTC database")
-    print("4. Exit")
+    print("4. Connect to real OBD-II scanner")
+    print("5. Read real vehicle fault codes")
+    print("6. Read real live sensor data")
+    print("7. Disconnect OBD-II scanner")
+    print("8. Exit")
     print("==============================")
 
 
@@ -60,10 +67,41 @@ def browse_dtc_database():
         print(f"{code} - {fault['name']}")
 
 
+def show_real_fault_codes(scanner):
+    codes = scanner.read_fault_codes()
+
+    print("\n====== REAL VEHICLE DIAGNOSTIC ======")
+
+    if not codes:
+        print("No fault codes returned or data unavailable.")
+        return
+
+    for code, description in codes:
+        print(f"\nCode: {code}")
+
+        fault = get_fault(code)
+
+        if fault:
+            print(f"System: {fault['system']}")
+            print(f"Name: {fault['name']}")
+            print(f"Description: {fault['description']}")
+            print("Possible causes:")
+
+            for cause in fault["possible_causes"]:
+                print(f"- {cause}")
+        else:
+            print(f"Description: {description}")
+
+    print("====================================")
+
+
 def main():
+    scanner = OBD2Scanner()
+
     while True:
         show_menu()
-        choice = input("Choose an option (1-4): ").strip()
+
+        choice = input("Choose an option (1-8): ").strip()
 
         if choice == "1":
             show_live_data()
@@ -75,6 +113,25 @@ def main():
             browse_dtc_database()
 
         elif choice == "4":
+            if scanner.connect():
+                print("Real OBD-II connection established.")
+            else:
+                print("Could not connect to OBD-II adapter.")
+
+        elif choice == "5":
+            show_real_fault_codes(scanner)
+
+        elif choice == "6":
+            if scanner.connection and scanner.connection.is_connected():
+                display_live_data(scanner)
+            else:
+                print("Please connect to an OBD-II adapter first.")
+
+        elif choice == "7":
+            scanner.disconnect()
+
+        elif choice == "8":
+            scanner.disconnect()
             print("Thank you for using OBD2 Smart Diagnostic.")
             break
 
@@ -84,4 +141,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
