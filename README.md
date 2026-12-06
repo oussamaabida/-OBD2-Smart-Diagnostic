@@ -1,23 +1,28 @@
-
 # 🚗 OBD2 Smart Diagnostic
 
-An open-source Python project for OBD-II vehicle diagnostics, fault code analysis, and engine data simulation.
+An open-source Python project for vehicle diagnostics, OBD-II communication, diagnostic trouble code analysis, and engine data simulation.
 
 ## 🎯 Project Overview
 
-OBD2 Smart Diagnostic aims to provide an accessible and extensible platform for automotive diagnostic software development.
+OBD2 Smart Diagnostic is an extensible automotive diagnostic project designed to explore vehicle communication, fault detection, and live engine monitoring.
 
-The project combines diagnostic trouble code information, vehicle data simulation, and OBD-II communication modules.
+The project combines a diagnostic trouble code database, a vehicle simulator, and an OBD-II scanner module.
+
+Our goal is to build a reliable and accessible platform for automotive diagnostics and open-source collaboration.
 
 ## ✨ Features
 
 - Diagnostic Trouble Code (DTC) database
-- Fault code descriptions and possible causes
+- Fault descriptions and possible causes
+- Generic diagnostic trouble code support
 - Simulated engine sensor readings
 - Simulated diagnostic trouble codes
-- OBD-II scanner module using python-OBD
-- Live vehicle data reading module
-- Automated unit testing with GitHub Actions
+- OBD-II communication using python-OBD
+- Real vehicle fault code reading
+- Live vehicle sensor data reading
+- Connection and error handling
+- Automated unit testing
+- GitHub Actions integration
 
 ## 🛠️ Technologies
 
@@ -25,6 +30,7 @@ The project combines diagnostic trouble code information, vehicle data simulatio
 - python-OBD
 - PySerial
 - Colorama
+- unittest
 - GitHub Actions
 
 ## 📁 Project Structure
@@ -50,7 +56,7 @@ OBD2-Smart-Diagnostic/
 │
 ├── .github/
 │   └── workflows/
-│       └── main.yml
+│       └── tests.yml
 │
 ├── CONTRIBUTING.md
 ├── CODE_OF_CONDUCT.md
@@ -83,27 +89,68 @@ python -m pip install -r requirements.txt
 python main.py
 ```
 
-The current main application provides simulated diagnostic features.
+The application provides two diagnostic approaches:
+
+### Simulation Mode
+
+- Simulated live engine data
+- Simulated diagnostic trouble codes
+- DTC database browsing
+
+### Real OBD-II Mode
+
+- Connect to a compatible OBD-II adapter
+- Read vehicle diagnostic trouble codes
+- Read supported live sensor parameters
+- Disconnect from the vehicle
+
+**Note:** Real vehicle communication requires compatible hardware and a supported vehicle. Hardware validation is still required.
+
+## 📊 Supported Live Parameters
+
+The current implementation includes:
+
+- Engine RPM
+- Vehicle Speed
+- Coolant Temperature
+- Engine Load
+- Throttle Position
+- Intake Air Temperature
+
+Actual availability depends on the vehicle and its supported OBD-II commands.
 
 ## 🧪 Run Tests
+
+Run the automated test suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Automated tests are also configured through GitHub Actions.
+The project uses mocked OBD-II connections for automated testing, so a physical vehicle is not required to run the unit tests.
 
-## 🔌 OBD-II Support
+## 🔌 Hardware Requirements
 
-The project includes an OBD-II scanner module based on the python-OBD library.
+For real vehicle diagnostics:
 
-Real vehicle communication requires a compatible OBD-II adapter and a supported vehicle.
+- Compatible OBD-II adapter
+- Supported OBD-II vehicle
+- Appropriate USB, Bluetooth, or serial connection
+- Python dependencies installed
 
-Hardware testing and full integration with the main application are still in development.
+Hardware compatibility depends on the adapter and operating system.
 
 ## 🤝 Contributing
 
 Contributions are welcome!
+
+We encourage developers to help improve:
+
+- DTC database coverage
+- OBD-II communication
+- Live sensor monitoring
+- Testing and reliability
+- Documentation
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a Pull Request.
 
