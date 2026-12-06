@@ -1,7 +1,8 @@
+
 """
 OBD2 Smart Diagnostic
 OBD-II Scanner Module
-Version: 0.1.0
+Version: 0.2.0
 """
 
 import obd
@@ -16,30 +17,55 @@ class OBD2Scanner:
     def connect(self):
         """Connect to an OBD-II adapter."""
 
+        connection = None
+
         try:
-            self.connection = obd.OBD(
+            if self.connection:
+                self.disconnect()
+
+            connection = obd.OBD(
                 portstr=self.port,
                 fast=False
             )
 
-            if self.connection.is_connected():
+            if connection.is_connected():
+                self.connection = connection
                 print("Successfully connected to vehicle ECU.")
                 return True
 
             print("Connection failed: Adapter not detected.")
+
+            try:
+                connection.close()
+            except Exception:
+                pass
+
+            self.connection = None
             return False
 
         except Exception as error:
+            if connection:
+                try:
+                    connection.close()
+                except Exception:
+                    pass
+
+            self.connection = None
             print(f"OBD connection error: {error}")
             return False
 
     def disconnect(self):
-        """Close the OBD-II connection."""
+        """Close the OBD-II connection safely."""
 
         if self.connection:
-            self.connection.close()
+            connection = self.connection
             self.connection = None
-            print("Disconnected from vehicle.")
+
+            try:
+                connection.close()
+                print("Disconnected from vehicle.")
+            except Exception as error:
+                print(f"Disconnect error: {error}")
 
     def read_fault_codes(self):
         """Read diagnostic trouble codes."""
@@ -69,6 +95,16 @@ class OBD2Scanner:
             return None
 
         try:
+            supported_commands = self.connection.supported_commands
+
+            if supported_commands is not None:
+                try:
+                    if command not in supported_commands:
+                        print("Sensor command is not supported by this vehicle.")
+                        return None
+                except TypeError:
+                    pass
+
             response = self.connection.query(command)
 
             if response.is_null():
@@ -79,4 +115,3 @@ class OBD2Scanner:
         except Exception as error:
             print(f"Sensor reading error: {error}")
             return None
-
