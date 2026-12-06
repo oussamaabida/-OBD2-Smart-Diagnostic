@@ -2,7 +2,6 @@
 import unittest
 from unittest.mock import Mock, patch
 
-import obd
 from obd_scanner import OBD2Scanner
 
 
@@ -15,8 +14,7 @@ class TestOBD2Scanner(unittest.TestCase):
         self.assertIsNone(self.scanner.connection)
 
     def test_read_sensor_without_connection(self):
-        result = self.scanner.read_sensor(Mock())
-        self.assertIsNone(result)
+        self.assertIsNone(self.scanner.read_sensor(Mock()))
 
     def test_read_fault_codes_without_connection(self):
         self.assertEqual(self.scanner.read_fault_codes(), [])
@@ -94,6 +92,22 @@ class TestOBD2Scanner(unittest.TestCase):
         self.scanner.connection = connection
 
         self.assertIsNone(self.scanner.read_sensor(Mock()))
+
+    def test_sensor_reading_exception(self):
+        connection = Mock()
+        connection.is_connected.return_value = True
+        connection.query.side_effect = Exception("Sensor error")
+        self.scanner.connection = connection
+
+        self.assertIsNone(self.scanner.read_sensor(Mock()))
+
+    def test_fault_code_reading_exception(self):
+        connection = Mock()
+        connection.is_connected.return_value = True
+        connection.query.side_effect = Exception("DTC error")
+        self.scanner.connection = connection
+
+        self.assertEqual(self.scanner.read_fault_codes(), [])
 
 
 if __name__ == "__main__":
