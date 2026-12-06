@@ -1,3 +1,4 @@
+
 import unittest
 
 from simulator import (
@@ -22,6 +23,21 @@ class TestSimulator(unittest.TestCase):
         }
 
         self.assertTrue(expected_keys.issubset(data.keys()))
+
+    def test_live_data_values_are_numeric(self):
+        data = simulate_live_data()
+
+        numeric_keys = {
+            "engine_rpm",
+            "vehicle_speed",
+            "coolant_temperature",
+            "engine_load",
+            "throttle_position",
+            "intake_air_temperature",
+        }
+
+        for key in numeric_keys:
+            self.assertIsInstance(data[key], (int, float))
 
     def test_engine_rpm_range(self):
         data = simulate_live_data()
